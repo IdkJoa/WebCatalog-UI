@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { createBannerRequest, listBannersRequest } from '@/features/banners/api/bannerApi'
+import {
+  createBannerRequest,
+  deleteBannerRequest,
+  getAdminBannersRequest,
+  updateBannerRequest,
+  uploadBannerImageRequest,
+} from '@/features/banners/api/bannerApi'
 import {
   bannerSchema,
   type BannerSchemaInput,
@@ -10,11 +16,10 @@ import {
   clearBannerDraft,
   getEmptyBannerDraft,
   readBannerDraft,
-  readStoredBanners,
-  writeStoredBanners,
   writeBannerDraft,
 } from '@/features/banners/storage/bannerStorage'
-import type { StoredBanner } from '@/features/banners/types'
+import type { BannerDraft, StoredBanner } from '@/features/banners/types'
+import { env } from '@/shared/config/env'
 import { extractErrorMessage } from '@/shared/http/error'
 
 function formatFileSize(size: number) {
@@ -46,14 +51,63 @@ function readFileAsDataUrl(file: File) {
   })
 }
 
+async function dataUrlToFile(dataUrl: string, fileName: string) {
+  const response = await fetch(dataUrl)
+  const blob = await response.blob()
+
+  return new File([blob], fileName || 'banner-image', {
+    type: blob.type || 'application/octet-stream',
+  })
+}
+
+function clearFileInput(input: HTMLInputElement | null) {
+  if (input) {
+    input.value = ''
+  }
+}
+
+function resolveImagePreviewSrc(imageUrl: string) {
+  if (!imageUrl) {
+    return ''
+  }
+
+  if (
+    imageUrl.startsWith('data:') ||
+    imageUrl.startsWith('blob:') ||
+    imageUrl.startsWith('http://') ||
+    imageUrl.startsWith('https://')
+  ) {
+    return imageUrl
+  }
+
+  return new URL(imageUrl, env.apiBaseUrl).toString()
+}
+
+function bannerToDraft(banner: StoredBanner): BannerDraft {
+  return {
+    title: banner.title,
+    subtitle: banner.subtitle,
+    ctaText: banner.ctaText,
+    ctaUrl: banner.ctaUrl,
+    imageDataUrl: banner.imageUrl,
+    imageName: banner.imageUrl.startsWith('data:')
+      ? 'banner-image'
+      : banner.imageUrl.split('/').filter(Boolean).pop() ?? '',
+    imageType: banner.imageUrl.startsWith('data:') ? 'image/*' : '',
+    imageSize: 0,
+  }
+}
+
 export function BannerManagerPage() {
-  const [library, setLibrary] = useState<StoredBanner[]>(() => readStoredBanners())
+  const [library, setLibrary] = useState<StoredBanner[]>([])
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [libraryNotice, setLibraryNotice] = useState<string | null>(null)
   const [isLibraryLoading, setIsLibraryLoading] = useState(true)
+  const [editingBannerId, setEditingBannerId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const draft = readBannerDraft() ?? getEmptyBannerDraft()
 
@@ -73,42 +127,45 @@ export function BannerManagerPage() {
   })
 
   const values = watch()
+  const currentBanner =
+    editingBannerId ? library.find((banner) => banner.id === editingBannerId) ?? null : null
+  const previewImageUrl = currentBanner?.imageUrl || values.imageDataUrl
+
+  async function loadBanners() {
+    try {
+      setIsLibraryLoading(true)
+      const nextLibrary = await getAdminBannersRequest()
+      setLibrary(nextLibrary)
+      setLibraryNotice('Banner library is synced from the API.')
+      return nextLibrary
+    } catch {
+      setLibrary([])
+      setLibraryNotice('Banner API unavailable. Showing an empty library.')
+      return []
+    } finally {
+      setIsLibraryLoading(false)
+    }
+  }
 
   useEffect(() => {
     let isCancelled = false
 
-    async function loadBanners() {
-      try {
-        setIsLibraryLoading(true)
-        const nextLibrary = await listBannersRequest()
-
-        if (isCancelled) {
-          return
-        }
-
-        setLibrary(nextLibrary)
-        writeStoredBanners(nextLibrary)
-        setLibraryNotice('Banner library is synced from the API.')
-      } catch {
-        if (isCancelled) {
-          return
-        }
-
-        setLibrary(readStoredBanners())
-        setLibraryNotice('Banner API unavailable. Showing the latest cached library.')
-      } finally {
-        if (!isCancelled) {
-          setIsLibraryLoading(false)
-        }
+    void loadBanners().finally(() => {
+      if (isCancelled) {
+        return
       }
-    }
-
-    void loadBanners()
+    })
 
     return () => {
       isCancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (currentBanner) {
+      reset(bannerToDraft(currentBanner))
+    }
+  }, [currentBanner, reset])
 
   useEffect(() => {
     const hasContent = Object.values(values).some((value) => {
@@ -140,10 +197,12 @@ export function BannerManagerPage() {
     setUploadError(null)
 
     if (!file) {
+      setSelectedImageFile(null)
       return
     }
 
     if (!file.type.startsWith('image/')) {
+      setSelectedImageFile(null)
       setUploadError('Please choose a PNG, JPG, or WEBP image.')
       setError('imageDataUrl', {
         type: 'manual',
@@ -153,6 +212,7 @@ export function BannerManagerPage() {
     }
 
     try {
+      setSelectedImageFile(file)
       const dataUrl = await readFileAsDataUrl(file)
       setValue('imageDataUrl', dataUrl, { shouldDirty: true, shouldValidate: true })
       setValue('imageName', file.name, { shouldDirty: true })
@@ -164,19 +224,65 @@ export function BannerManagerPage() {
     }
   }
 
+  async function refreshLibrary(fallback?: StoredBanner[]) {
+    const nextLibrary = await getAdminBannersRequest().catch(() => fallback ?? library)
+    setLibrary(nextLibrary)
+    return nextLibrary
+  }
+
+  async function resolveImageUrl(values: BannerSchemaInput) {
+    if (selectedImageFile) {
+      return uploadBannerImageRequest(selectedImageFile)
+    }
+
+    if (values.imageDataUrl.startsWith('data:')) {
+      const restoredFile = await dataUrlToFile(
+        values.imageDataUrl,
+        values.imageName || 'banner-image',
+      )
+
+      return uploadBannerImageRequest(restoredFile)
+    }
+
+    return values.imageDataUrl
+  }
+
   const onSubmit = handleSubmit(async (submittedValues) => {
     setSubmitError(null)
     setFeedback(null)
 
+    const isEditing = Boolean(editingBannerId)
+
     try {
-      const nextBanner = await createBannerRequest(submittedValues)
-      const nextLibrary = await listBannersRequest().catch(() => [nextBanner, ...library])
+      const imageUrl = await resolveImageUrl(submittedValues)
+      const payload = {
+        ...submittedValues,
+        imageDataUrl: imageUrl,
+      }
+
+      const savedBanner = editingBannerId
+        ? await updateBannerRequest(editingBannerId, payload)
+        : await createBannerRequest(payload)
+
+      const nextLibrary = await refreshLibrary(
+        isEditing
+          ? library.map((banner) =>
+              banner.id === editingBannerId ? { ...banner, ...savedBanner } : banner,
+            )
+          : [savedBanner, ...library],
+      )
 
       setLibrary(nextLibrary)
-      writeStoredBanners(nextLibrary)
       clearBannerDraft()
       reset(getEmptyBannerDraft())
-      setFeedback(`Banner "${nextBanner.title}" was published through the API.`)
+      setSelectedImageFile(null)
+      clearFileInput(fileInputRef.current)
+      setEditingBannerId(null)
+      setFeedback(
+        isEditing
+          ? `Banner "${savedBanner.title}" was updated through the API.`
+          : `Banner "${savedBanner.title}" was published through the API.`,
+      )
     } catch (error) {
       setSubmitError(
         extractErrorMessage(error, 'Could not publish the banner to the configured endpoint.'),
@@ -190,6 +296,42 @@ export function BannerManagerPage() {
     setUploadError(null)
     setSubmitError(null)
     setFeedback('Draft discarded. The banner form is ready for a fresh concept.')
+    setEditingBannerId(null)
+    setSelectedImageFile(null)
+    clearFileInput(fileInputRef.current)
+  }
+
+  function handleEditBanner(banner: StoredBanner) {
+    setSubmitError(null)
+    setFeedback(null)
+    setEditingBannerId(banner.id)
+    setSelectedImageFile(null)
+    clearFileInput(fileInputRef.current)
+    reset(bannerToDraft(banner))
+  }
+
+  async function handleDeleteBanner(id: string) {
+    setSubmitError(null)
+    setFeedback(null)
+
+    try {
+      await deleteBannerRequest(id)
+      const nextLibrary = await refreshLibrary(library.filter((banner) => banner.id !== id))
+      setLibrary(nextLibrary)
+
+      if (editingBannerId === id) {
+        setEditingBannerId(null)
+        reset(getEmptyBannerDraft())
+        setSelectedImageFile(null)
+        clearFileInput(fileInputRef.current)
+      }
+
+      setFeedback('Banner deleted successfully.')
+    } catch (error) {
+      setSubmitError(
+        extractErrorMessage(error, 'Could not delete the banner from the configured endpoint.'),
+      )
+    }
   }
 
   return (
@@ -197,10 +339,11 @@ export function BannerManagerPage() {
       <div className="admin-page-header">
         <div className="admin-page-headline">
           <span className="admin-eyebrow">Content Management</span>
-          <h1>Create New Banner</h1>
+          <h1>{editingBannerId ? 'Edit Banner' : 'Create New Banner'}</h1>
           <p>
-            Build the campaign experience now, and keep the image asset in browser
-            storage until the final media pipeline is chosen.
+            Build and manage campaign banners directly from the API-backed admin routes.
+            The image preview stays in the browser for now, then gets sent with the banner
+            payload.
           </p>
         </div>
 
@@ -208,13 +351,24 @@ export function BannerManagerPage() {
           <button type="button" className="admin-ghost-button" onClick={handleDiscardDraft}>
             Discard Draft
           </button>
+          {editingBannerId && (
+            <button type="button" className="admin-ghost-button" onClick={handleDiscardDraft}>
+              Cancel Edit
+            </button>
+          )}
           <button
             type="submit"
             form="banner-form"
             className="admin-primary-button"
             disabled={isSubmitting || !isValid}
           >
-            {isSubmitting ? 'Publishing...' : 'Publish Banner'}
+            {isSubmitting
+              ? editingBannerId
+                ? 'Updating...'
+                : 'Publishing...'
+              : editingBannerId
+                ? 'Update Banner'
+                : 'Publish Banner'}
           </button>
         </div>
       </div>
@@ -269,10 +423,10 @@ export function BannerManagerPage() {
                 </div>
 
                 <div className="admin-field">
-                  <label htmlFor="ctaUrl">CTA Link URL</label>
+                  <label htmlFor="ctaUrl">CTA Link Path</label>
                   <input
                     id="ctaUrl"
-                    placeholder="https://store.tech/collections/summer"
+                    placeholder="/collections/summer"
                     {...register('ctaUrl')}
                   />
                   {errors.ctaUrl && <small>{errors.ctaUrl.message}</small>}
@@ -308,7 +462,10 @@ export function BannerManagerPage() {
               >
                 {values.imageDataUrl ? (
                   <div className="admin-upload-preview">
-                    <img src={values.imageDataUrl} alt={values.title || 'Banner preview'} />
+                    <img
+                      src={resolveImagePreviewSrc(previewImageUrl)}
+                      alt={values.title || 'Banner preview'}
+                    />
                     <div className="admin-upload-meta">
                       <strong>{values.imageName}</strong>
                       <span>{formatFileSize(values.imageSize)}</span>
@@ -343,8 +500,8 @@ export function BannerManagerPage() {
               )}
 
               <p className="admin-storage-note">
-                Prototyping mode: uploaded images are stored as browser data for now, so
-                we can validate the flow before deciding on disk or cloud storage.
+                The selected image is uploaded to the backend first, then the returned URL
+                is saved with the banner record.
               </p>
             </article>
           </form>
@@ -359,7 +516,10 @@ export function BannerManagerPage() {
 
             <div className="admin-banner-preview">
               {values.imageDataUrl ? (
-                <img src={values.imageDataUrl} alt={values.title || 'Banner artwork'} />
+                <img
+                  src={resolveImagePreviewSrc(previewImageUrl)}
+                  alt={values.title || 'Banner artwork'}
+                />
               ) : (
                 <div className="admin-banner-preview-fallback">
                   Upload artwork to see the hero preview.
@@ -394,9 +554,28 @@ export function BannerManagerPage() {
                   <article key={banner.id} className="admin-library-item">
                     <div className="admin-library-item-copy">
                       <strong>{banner.title}</strong>
-                      <span>{formatPublishDate(banner.createdAt)}</span>
+                      <span>{banner.createdAt ? formatPublishDate(banner.createdAt) : 'Published'}</span>
                     </div>
-                    <span className="admin-library-badge">Published</span>
+                    <div className="admin-library-item-actions">
+                      <button
+                        type="button"
+                        className="admin-inline-button"
+                        onClick={() => {
+                          handleEditBanner(banner)
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-inline-button is-danger"
+                        onClick={() => {
+                          void handleDeleteBanner(banner.id)
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </article>
                 ))
               ) : (

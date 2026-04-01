@@ -9,10 +9,15 @@ export type BannerDraft = {
   imageSize: number
 }
 
-export type StoredBanner = BannerDraft & {
+export type StoredBanner = {
   id: string
-  status: string
-  createdAt: string
-  updatedAt: string
-  storageMode: 'browser-local-storage' | 'api'
+  title: string
+  subtitle: string
+  ctaText: string
+  ctaUrl: string
+  imageUrl: string
+  status?: string
+  createdAt?: string
+  updatedAt?: string
+  isActive?: boolean
 }
