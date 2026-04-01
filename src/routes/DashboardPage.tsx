@@ -1,13 +1,50 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  readBannerDraft,
-  readStoredBanners,
-} from '@/features/banners/storage/bannerStorage'
+import { getAdminBannersRequest } from '@/features/banners/api/bannerApi'
+import type { StoredBanner } from '@/features/banners/types'
+
+function formatPublishDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(value))
+}
 
 export function DashboardPage() {
-  const publishedBanners = readStoredBanners()
-  const activeDraft = readBannerDraft()
-  const latestBanner = publishedBanners[0]
+  const [banners, setBanners] = useState<StoredBanner[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    let isCancelled = false
+
+    async function loadBanners() {
+      try {
+        setIsLoading(true)
+        const nextBanners = await getAdminBannersRequest()
+
+        if (!isCancelled) {
+          setBanners(nextBanners)
+        }
+      } catch {
+        if (!isCancelled) {
+          setBanners([])
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadBanners()
+
+    return () => {
+      isCancelled = true
+    }
+  }, [])
+
+  const latestBanner = banners[0]
 
   return (
     <section className="admin-page">
@@ -15,32 +52,32 @@ export function DashboardPage() {
         <span className="admin-eyebrow">Operations Overview</span>
         <h1>Admin Dashboard</h1>
         <p>
-          Keep shipping campaign content while media storage is still in flux. Drafts
-          stay local, and the dashboard reads the latest banner cache synced from the API.
+          Keep shipping campaign content while the banner library syncs directly from the
+          backend.
         </p>
       </div>
 
       <div className="admin-overview-grid">
         <article className="admin-card admin-metric-card">
           <span>Published Banners</span>
-          <strong>{publishedBanners.length}</strong>
+          <strong>{isLoading ? '...' : banners.length}</strong>
           <p>Ready for merchandising review.</p>
         </article>
 
         <article className="admin-card admin-metric-card">
-          <span>Draft Status</span>
-          <strong>{activeDraft?.title ? 'In Progress' : 'Clear'}</strong>
+          <span>Latest Banner</span>
+          <strong>{latestBanner?.title ?? 'None yet'}</strong>
           <p>
-            {activeDraft?.title
-              ? `Current draft: ${activeDraft.title}`
-              : 'No local draft saved yet.'}
+            {latestBanner?.createdAt
+              ? `Published ${formatPublishDate(latestBanner.createdAt)}`
+              : 'Publish your first banner to populate the dashboard.'}
           </p>
         </article>
 
         <article className="admin-card admin-metric-card">
           <span>Media Storage</span>
-          <strong>Hybrid Mode</strong>
-          <p>Drafts are local for now. Published banners sync from the backend endpoint.</p>
+          <strong>API Backed</strong>
+          <p>Banners now come from the FastAPI `/banners` routes.</p>
         </article>
       </div>
 
@@ -51,7 +88,7 @@ export function DashboardPage() {
             <h2>Banner Creation Is Ready</h2>
             <p>
               Build campaign banners, preview the upload instantly, and publish entries
-              through the API while keeping a cached copy in the admin workspace.
+              through the API while keeping the latest list available in the dashboard.
             </p>
           </div>
 
@@ -66,7 +103,7 @@ export function DashboardPage() {
           <p>
             {latestBanner
               ? latestBanner.subtitle
-              : 'Publish your first banner to start building the local content library.'}
+              : 'Publish your first banner to start building the admin library.'}
           </p>
         </article>
       </div>

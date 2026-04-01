@@ -1,7 +1,6 @@
-import type { BannerDraft, StoredBanner } from '@/features/banners/types'
+import type { BannerDraft } from '@/features/banners/types'
 
 const BANNER_DRAFT_STORAGE_KEY = 'webcatalog.banner.draft.v1'
-const BANNER_LIBRARY_STORAGE_KEY = 'webcatalog.banner.library.v1'
 
 function safeRead<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') {
@@ -35,7 +34,7 @@ export function getEmptyBannerDraft(): BannerDraft {
     title: '',
     subtitle: '',
     ctaText: 'Shop Now',
-    ctaUrl: 'https://store.tech/collections/summer',
+    ctaUrl: '/collections/summer',
     imageDataUrl: '',
     imageName: '',
     imageType: '',
@@ -57,28 +56,4 @@ export function clearBannerDraft() {
   }
 
   window.localStorage.removeItem(BANNER_DRAFT_STORAGE_KEY)
-}
-
-export function readStoredBanners(): StoredBanner[] {
-  return safeRead<StoredBanner[]>(BANNER_LIBRARY_STORAGE_KEY, [])
-}
-
-export function writeStoredBanners(banners: StoredBanner[]) {
-  safeWrite(BANNER_LIBRARY_STORAGE_KEY, banners)
-}
-
-export function publishBanner(draft: BannerDraft): StoredBanner {
-  const nextBanner: StoredBanner = {
-    ...draft,
-    id: `banner-${Date.now()}`,
-    status: 'published',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    storageMode: 'browser-local-storage',
-  }
-
-  const current = readStoredBanners()
-  writeStoredBanners([nextBanner, ...current])
-
-  return nextBanner
 }
