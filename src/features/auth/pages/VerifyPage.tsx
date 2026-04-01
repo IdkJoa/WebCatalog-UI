@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { verifyEmailRequest } from '@/features/auth/api/authApi'
 import { AuthShell } from '@/features/auth/components/AuthShell'
 import { extractErrorMessage } from '@/shared/http/error'
@@ -9,13 +9,18 @@ type VerificationState = 'verifying' | 'success' | 'error'
 
 export function VerifyPage() {
   const navigate = useNavigate()
+  const { token: routeToken } = useParams()
   const [searchParams] = useSearchParams()
   const [state, setState] = useState<VerificationState>('verifying')
   const [message, setMessage] = useState(
     'We are confirming your email and preparing your account.',
   )
 
-  const token = searchParams.get('token')
+  const token =
+    routeToken ??
+    searchParams.get('token') ??
+    searchParams.get('verification_token') ??
+    searchParams.get('verificationToken')
   const email = searchParams.get('email') ?? undefined
   const status = searchParams.get('status')?.toLowerCase()
 
@@ -127,7 +132,7 @@ export function VerifyPage() {
         <div className="auth-status-actions">
           <Link className="auth-submit" to="/auth/login">
             Go to Login
-            <i className="pi pi-arrow-right" aria-hidden="true" />
+            <i className="pi pi-arrow-right" aria-hidden="true"/>
           </Link>
           {state === 'error' && <Link to="/auth/signup">Back to Sign Up</Link>}
         </div>

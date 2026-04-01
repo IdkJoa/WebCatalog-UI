@@ -27,6 +27,11 @@ type ForgotPasswordResponse = {
   message?: string
   success?: boolean
 }
+type ResetPasswordResponse = {
+  detail?: string
+  message?: string
+  success?: boolean
+}
 type RegisterResponse = {
   id?: string
   email?: string
@@ -137,45 +142,7 @@ export async function registerRequest(
 }
 
 export async function verifyEmailRequest(token: string): Promise<void> {
-  const payload = {
-    token,
-    verification_token: token,
-    verificationToken: token,
-  }
-
-  const candidatePaths = ['/auth/verify-email', '/auth/verify']
-
-  for (const path of candidatePaths) {
-    try {
-      await httpClient.post<VerifyResponse>(path, payload)
-      return
-    } catch (error) {
-      if (!axios.isAxiosError(error) || !error.response) {
-        throw error
-      }
-
-      if (![404, 405, 415, 422].includes(error.response.status)) {
-        throw error
-      }
-    }
-
-    try {
-      await httpClient.get<VerifyResponse>(path, {
-        params: payload,
-      })
-      return
-    } catch (error) {
-      if (!axios.isAxiosError(error) || !error.response) {
-        throw error
-      }
-
-      if (![404, 405, 415, 422].includes(error.response.status)) {
-        throw error
-      }
-    }
-  }
-
-  throw new Error('Verification endpoint is not available.')
+  await httpClient.get<VerifyResponse>(`/auth/verify-email/${encodeURIComponent(token)}`)
 }
 
 export async function forgotPasswordRequest(email: string): Promise<void> {
@@ -206,6 +173,43 @@ export async function forgotPasswordRequest(email: string): Promise<void> {
   }
 
   throw new Error('Forgot password endpoint is not available.')
+}
+
+export async function resetPasswordRequest(
+  token: string,
+  password: string,
+): Promise<void> {
+  const payload = {
+    token,
+    reset_token: token,
+    resetToken: token,
+    password,
+    new_password: password,
+    newPassword: password,
+  }
+
+  const candidatePaths = [
+    '/auth/reset-password',
+    '/auth/reset',
+    '/auth/password/reset',
+  ]
+
+  for (const path of candidatePaths) {
+    try {
+      await httpClient.patch<ResetPasswordResponse>(path, payload)
+      return
+    } catch (error) {
+      if (!axios.isAxiosError(error) || !error.response) {
+        throw error
+      }
+
+      if (![404, 405, 415, 422].includes(error.response.status)) {
+        throw error
+      }
+    }
+  }
+
+  throw new Error('Reset password endpoint is not available.')
 }
 
 export async function refreshSession(refreshToken: string): Promise<AuthTokens> {

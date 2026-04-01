@@ -15,6 +15,7 @@ export function LoginPage() {
     | {
         registered?: boolean
         verified?: boolean
+        passwordReset?: boolean
         email?: string
         registrationRecovered?: boolean
       }
@@ -52,6 +53,14 @@ export function LoginPage() {
             {authState.email
               ? `Email verified for ${authState.email}. You can log in now.`
               : 'Your email has been verified. You can log in now.'}
+          </p>
+        )}
+
+        {authState?.passwordReset && (
+          <p className="auth-success" role="status">
+            {authState.email
+              ? `Password updated for ${authState.email}. You can log in now.`
+              : 'Your password has been updated. You can log in now.'}
           </p>
         )}
 
