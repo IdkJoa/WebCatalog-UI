@@ -3,7 +3,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import type { UserRole } from '@/features/auth/types'
 
 type ProtectedRouteProps = {
-  requiredRoles?: UserRole[]
+  readonly requiredRoles?: UserRole[]
 }
 
 export function ProtectedRoute({ requiredRoles }: ProtectedRouteProps) {
