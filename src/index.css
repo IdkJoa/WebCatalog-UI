@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --bg-canvas: #f4f8ff;
+  --bg-atmosphere: radial-gradient(
+      110% 95% at 18% 10%,
+      rgba(74, 112, 255, 0.32),
+      transparent 60%
+    ),
+    radial-gradient(90% 70% at 90% 88%, rgba(3, 67, 156, 0.16), transparent 65%),
+    linear-gradient(180deg, #f7faff 0%, #ebf2ff 100%);
+  --panel-bg: rgba(255, 255, 255, 0.84);
+  --panel-border: rgba(59, 95, 191, 0.18);
+  --panel-shadow: 0 22px 58px rgba(22, 51, 118, 0.16);
+  --text-primary: #132244;
+  --text-muted: #3f547f;
+  --input-bg: rgba(16, 36, 82, 0.06);
+  --input-border: rgba(63, 84, 127, 0.24);
+  --focus-ring: #4f89ff;
+  --cta-start: #8b96ff;
+  --cta-end: #5f73ff;
+  --cta-text: #f7f9ff;
+  --link: #2e73ff;
+  --error: #de5e77;
+  --success: #2ab88f;
+  --font-body: 'Sora', 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #020b26;
+    --bg-atmosphere: radial-gradient(
+        95% 70% at 10% 14%,
+        rgba(60, 116, 255, 0.3),
+        transparent 62%
+      ),
+      radial-gradient(
+        120% 90% at 95% 88%,
+        rgba(0, 45, 132, 0.52),
+        transparent 68%
+      ),
+      linear-gradient(160deg, #020b26 0%, #04153f 100%);
+    --panel-bg: rgba(4, 16, 52, 0.82);
+    --panel-border: rgba(95, 133, 255, 0.14);
+    --panel-shadow: 0 24px 72px rgba(0, 0, 0, 0.52);
+    --text-primary: #eaf1ff;
+    --text-muted: #9bacd0;
+    --input-bg: rgba(17, 33, 71, 0.9);
+    --input-border: rgba(115, 138, 196, 0.18);
+    --focus-ring: #7ea6ff;
+    --cta-start: #9ea8ff;
+    --cta-end: #7f8fff;
+    --cta-text: #0e1752;
+    --link: #32b7ff;
+    --error: #ff8aa2;
+    --success: #6be6be;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--link);
+}
