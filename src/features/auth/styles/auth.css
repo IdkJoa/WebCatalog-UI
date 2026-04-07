@@ -311,8 +311,7 @@
 }
 
 .route-state,
-.route-state-error,
-.route-dashboard {
+.route-state-error {
   min-height: 100svh;
   display: grid;
   place-content: center;
@@ -321,20 +320,6 @@
   background: var(--bg-atmosphere);
   color: var(--text-primary);
   padding: 1.5rem;
-}
-
-.route-dashboard h2 {
-  margin: 0;
-  font-family: var(--font-display);
-}
-
-.route-dashboard button {
-  border: 1px solid var(--input-border);
-  background: var(--panel-bg);
-  color: var(--text-primary);
-  border-radius: 0.6rem;
-  padding: 0.64rem 0.88rem;
-  cursor: pointer;
 }
 
 .route-state-error a {

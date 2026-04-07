@@ -1,21 +1,31 @@
 import { createBrowserRouter } from 'react-router-dom'
+import { CapacityRoute } from '@/routes/CapacityRoute'
 import { AdminLayout } from '@/features/admin/components/AdminLayout'
 import { AdminPlaceholderPage } from '@/features/admin/pages/AdminPlaceholderPage'
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
+import { HomePage } from '@/features/home/pages/HomePage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { SignUpPage } from '@/features/auth/pages/SignUpPage'
 import { VerifyPage } from '@/features/auth/pages/VerifyPage'
+import { CategoriesRoute } from '@/routes/CategoriesRoute'
+import { CategoriesCatalogRoute } from '@/routes/CategoriesCatalogRoute'
+import { CategoryCatalogRoute } from '@/routes/CategoryCatalogRoute'
+import { ConditionsAdminRoute } from '@/routes/ConditionsAdminRoute'
+import { CreateCategoryRoute } from '@/routes/CreateCategoryRoute'
+import { CreateBrandRoute } from '@/routes/CreateBrandRoute'
+import { CreateProductRoute } from '@/routes/CreateProductRoute'
 import { BannerManagerPage } from '@/features/banners/pages/BannerManagerPage'
-import { DashboardPage } from '@/routes/DashboardPage'
 import { NotFoundPage } from '@/routes/NotFoundPage'
+import { ProductCatalogRoute } from '@/routes/ProductCatalogRoute'
+import { WarrantyRoute } from '@/routes/WarrantyRoute'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
-import { RootRedirect } from '@/routes/RootRedirect'
+import { DashboardPage } from '@/routes/DashboardPage'
 
 export const appRouter = createBrowserRouter([
   {
     path: '/',
-    element: <RootRedirect />,
+    element: <HomePage />,
   },
   {
     path: '/auth/login',
@@ -56,6 +66,42 @@ export const appRouter = createBrowserRouter([
   {
     path: '/verify-email/:token',
     element: <VerifyPage />,
+  },
+  {
+    path: '/catalog/categories',
+    element: <CategoriesCatalogRoute />,
+  },
+  {
+    path: '/catalog/category/:categoryRef',
+    element: <CategoryCatalogRoute />,
+  },
+  {
+    path: '/catalog/product/:productId',
+    element: <ProductCatalogRoute />,
+  },
+  {
+    path: '/admin/products/create',
+    element: <CreateProductRoute />,
+  },
+  {
+    path: '/admin/categories',
+    element: <CategoriesRoute />,
+  },
+  {
+    path: '/admin/categories/create',
+    element: <CreateCategoryRoute />,
+  },
+  {
+    path: '/admin/conditions',
+    element: <ConditionsAdminRoute />,
+  },
+  {
+    path: '/admin/brands/create',
+    element: <CreateBrandRoute />,
+  },
+  {
+    path: '/admin/capacity',
+    element: <CapacityRoute />,
   },
   {
     element: <ProtectedRoute />,
@@ -103,6 +149,10 @@ export const appRouter = createBrowserRouter([
             ),
           },
         ],
+      },
+      {
+        path: '/admin/warranty',
+        element: <WarrantyRoute />,
       },
     ],
   },
