@@ -104,6 +104,10 @@ export const appRouter = createBrowserRouter([
     element: <CapacityRoute />,
   },
   {
+    path: '/admin/warranty',
+    element: <WarrantyRoute />,
+  },
+  {
     element: <ProtectedRoute />,
     children: [
       {
@@ -149,10 +153,6 @@ export const appRouter = createBrowserRouter([
             ),
           },
         ],
-      },
-      {
-        path: '/admin/warranty',
-        element: <WarrantyRoute />,
       },
     ],
   },
