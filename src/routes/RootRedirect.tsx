@@ -4,5 +4,5 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 export function RootRedirect() {
   const { isAuthenticated } = useAuth()
 
-  return <Navigate to={isAuthenticated ? '/dashboard' : '/auth/login'} replace />
+  return <Navigate to={isAuthenticated ? '/admin/products/create' : '/auth/login'} replace />
 }

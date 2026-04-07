@@ -33,13 +33,13 @@ export function LoginPage() {
 
   const onSubmit = handleSubmit(async (values) => {
     await loginMutation.mutateAsync(values)
-    navigate('/dashboard')
+    navigate('/admin/products/create')
   })
 
   return (
     <AuthShell
       title="Welcome Back"
-      subtitle="Access your CMS dashboard and continue your work."
+      subtitle="Access your CMS and continue your work."
       alternateAction={
         <span>
           Need an account? <Link to="/auth/signup">Create one</Link>
