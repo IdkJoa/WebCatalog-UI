@@ -1,34 +1,24 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { useAuth } from '@/features/auth/hooks/useAuth'
-import { useLogoutMutation } from '@/features/auth/hooks/useAuthMutations'
+import { AdminShellControlsProvider, useAdminShellControls } from '@/features/admin/components/AdminShellControls'
 import '@/features/admin/styles/admin.css'
-
-const topNavItems = [
-  { to: '/dashboard', label: 'Dashboard', end: true },
-  { to: '/dashboard/banners/new', label: 'Banner Manager' },
-  { to: '/dashboard/collections', label: 'Collections' },
-  { to: '/dashboard/inventory', label: 'Inventory' },
-]
 
 const sideNavItems = [
   { to: '/dashboard', label: 'Dashboard', icon: 'pi pi-th-large', end: true },
+  { to: '/dashboard/products', label: 'Products', icon: 'pi pi-box' },
+  { to: '/dashboard/categories', label: 'Categories', icon: 'pi pi-sitemap' },
+  { to: '/dashboard/brands', label: 'Brands', icon: 'pi pi-tag' },
+  { to: '/dashboard/promotions', label: 'Promotions', icon: 'pi pi-bullhorn' },
   { to: '/dashboard/banners/new', label: 'Banner Manager', icon: 'pi pi-megaphone' },
-  { to: '/dashboard/collections', label: 'Collections', icon: 'pi pi-box' },
-  { to: '/dashboard/inventory', label: 'Inventory', icon: 'pi pi-warehouse' },
-  { to: '/dashboard/analytics', label: 'Analytics', icon: 'pi pi-chart-line' },
+  { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'pi pi-star' },
+  { to: '/dashboard/site-settings', label: 'Site Settings', icon: 'pi pi-cog' },
 ]
 
 function getNavLinkClass(isActive: boolean) {
   return isActive ? 'admin-nav-link is-active' : 'admin-nav-link'
 }
 
-function getTopLinkClass(isActive: boolean) {
-  return isActive ? 'admin-top-link is-active' : 'admin-top-link'
-}
-
-export function AdminLayout() {
-  const { user } = useAuth()
-  const logoutMutation = useLogoutMutation()
+function AdminLayoutShell() {
+  const { searchValue, setSearchValue, primaryAction } = useAdminShellControls()
 
   return (
     <main className="admin-shell">
@@ -37,7 +27,7 @@ export function AdminLayout() {
           <div className="admin-brand-mark">M</div>
           <div>
             <strong>Midnight Slate</strong>
-            <p>Tech Editorial Admin</p>
+            <p>Tech Admin v1.0</p>
           </div>
         </div>
 
@@ -54,48 +44,35 @@ export function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-
-        <NavLink to="/dashboard/banners/new" className="admin-create-link">
-          Create New Banner
-        </NavLink>
       </aside>
 
       <section className="admin-stage">
         <header className="admin-topbar">
-          <div className="admin-topbar-title">
-            <strong>AdminPortal</strong>
-          </div>
-
-          <nav className="admin-topnav" aria-label="Primary">
-            {topNavItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => getTopLinkClass(isActive)}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+          <label className="admin-topbar-search">
+            <i className="pi pi-search" aria-hidden="true" />
+            <input
+              value={searchValue}
+              onChange={(event) => {
+                setSearchValue(event.target.value)
+              }}
+              placeholder="Search content..."
+            />
+          </label>
 
           <div className="admin-topbar-actions">
-            <button type="button" className="admin-icon-button" aria-label="Notifications">
-              <i className="pi pi-bell" aria-hidden="true" />
+            <button type="button" className="admin-icon-button" aria-label="Settings">
+              <i className="pi pi-cog" aria-hidden="true" />
             </button>
-            <div className="admin-user-pill">
-              <span>{user?.firstName ?? user?.email}</span>
-            </div>
-            <button
-              type="button"
-              className="admin-ghost-button"
-              onClick={() => {
-                logoutMutation.mutate()
-              }}
-              disabled={logoutMutation.isPending}
-            >
-              Log out
-            </button>
+            {primaryAction && (
+              <button
+                type="button"
+                className="admin-primary-button"
+                onClick={primaryAction.onClick}
+                disabled={primaryAction.disabled || primaryAction.loading}
+              >
+                {primaryAction.loading ? `${primaryAction.label}...` : primaryAction.label}
+              </button>
+            )}
           </div>
         </header>
 
@@ -104,5 +81,13 @@ export function AdminLayout() {
         </div>
       </section>
     </main>
+  )
+}
+
+export function AdminLayout() {
+  return (
+    <AdminShellControlsProvider>
+      <AdminLayoutShell />
+    </AdminShellControlsProvider>
   )
 }
