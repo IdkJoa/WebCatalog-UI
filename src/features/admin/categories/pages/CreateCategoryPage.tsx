@@ -526,6 +526,24 @@ export function CreateCategoryPage() {
               <span>Conditions</span>
             </div>
           </Link>
+          <Link to="/dashboard/banners/new" className="create-category-page__nav-link">
+            <div className="create-category-page__nav-item">
+              <i className="pi pi-megaphone" aria-hidden="true" />
+              <span>Banner</span>
+            </div>
+          </Link>
+          <Link to="/dashboard/site-settings" className="create-category-page__nav-link">
+            <div className="create-category-page__nav-item">
+              <i className="pi pi-cog" aria-hidden="true" />
+              <span>Site Settings</span>
+            </div>
+          </Link>
+          <Link to="/dashboard/testimonials" className="create-category-page__nav-link">
+            <div className="create-category-page__nav-item">
+              <i className="pi pi-star" aria-hidden="true" />
+              <span>Testimonials</span>
+            </div>
+          </Link>
         </nav>
       </aside>
 

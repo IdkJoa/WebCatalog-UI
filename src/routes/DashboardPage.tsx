@@ -107,6 +107,30 @@ export function DashboardPage() {
           </p>
         </article>
       </div>
+
+      <div className="admin-overview-grid admin-overview-grid-wide">
+        <article className="admin-card admin-callout-card">
+          <div>
+            <span className="admin-eyebrow">Content Shortcuts</span>
+            <h2>Manage Core Storefront Content</h2>
+            <p>
+              Jump directly into the admin sections for banners, site settings, and social links.
+            </p>
+          </div>
+
+          <div className="admin-page-actions">
+            <Link to="/dashboard/banners/new" className="admin-primary-button">
+              Banner
+            </Link>
+            <Link to="/dashboard/site-settings" className="admin-primary-button">
+              Site Settings
+            </Link>
+            <Link to="/dashboard/testimonials" className="admin-primary-button">
+              Testimonials
+            </Link>
+          </div>
+        </article>
+      </div>
     </section>
   )
 }

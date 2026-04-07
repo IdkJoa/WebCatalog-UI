@@ -468,6 +468,24 @@ export function GenericAttributePage(props: GenericAttributePageProps) {
               <span>Conditions</span>
             </div>
           </Link>
+          <Link to="/dashboard/banners/new" className="generic-attribute-page__nav-link">
+            <div className="generic-attribute-page__nav-item">
+              <i className="pi pi-megaphone" aria-hidden="true" />
+              <span>Banner</span>
+            </div>
+          </Link>
+          <Link to="/dashboard/site-settings" className="generic-attribute-page__nav-link">
+            <div className="generic-attribute-page__nav-item">
+              <i className="pi pi-cog" aria-hidden="true" />
+              <span>Site Settings</span>
+            </div>
+          </Link>
+          <Link to="/dashboard/testimonials" className="generic-attribute-page__nav-link">
+            <div className="generic-attribute-page__nav-item">
+              <i className="pi pi-star" aria-hidden="true" />
+              <span>Testimonials</span>
+            </div>
+          </Link>
         </nav>
       </aside>
 

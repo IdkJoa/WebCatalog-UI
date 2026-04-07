@@ -366,7 +366,7 @@ export function SiteSettingsPage() {
       <div className="admin-settings-dashboard">
         <div className="admin-settings-board">
           <div className="admin-settings-row-grid-top">
-            <article className="admin-card admin-settings-section-card">
+            <article className="admin-card admin-settings-section-card admin-settings-hours-card">
               <div className="admin-card-title">
                 <i className="pi pi-clock" aria-hidden="true" />
                 <h2>Store Hours</h2>
@@ -413,7 +413,7 @@ export function SiteSettingsPage() {
               </div>
             </article>
 
-            <article className="admin-card admin-settings-section-card">
+            <article className="admin-card admin-settings-section-card admin-settings-social-card">
               <div className="admin-card-title">
                 <i className="pi pi-share-alt" aria-hidden="true" />
                 <h2>Social Presence</h2>
@@ -476,7 +476,7 @@ export function SiteSettingsPage() {
           </div>
 
           <div className="admin-settings-row-grid-bottom">
-            <article className="admin-card admin-settings-section-card">
+            <article className="admin-card admin-settings-section-card admin-settings-legal-card">
               <div className="admin-card-title">
                 <i className="pi pi-shield" aria-hidden="true" />
                 <h2>Legal &amp; Compliance</h2>
@@ -501,7 +501,7 @@ export function SiteSettingsPage() {
 
             </article>
 
-            <article className="admin-card admin-settings-section-card">
+            <article className="admin-card admin-settings-section-card admin-settings-headquarters-card">
               <div className="admin-card-title">
                 <i className="pi pi-map-marker" aria-hidden="true" />
                 <h2>Physical Headquarters</h2>

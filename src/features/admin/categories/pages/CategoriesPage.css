@@ -1,7 +1,7 @@
 .categories-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: 206px minmax(0, 1fr);
   background:
     radial-gradient(circle at top left, rgba(92, 118, 255, 0.18), transparent 22%),
     linear-gradient(180deg, #090f24 0%, #0a1329 100%);
@@ -46,10 +46,14 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.95rem 1rem;
+  padding: 0.95rem 1.25rem;
   border-radius: 16px;
   border: 1px dashed rgba(98, 122, 184, 0.55);
   color: #eaf0fd;
+}
+
+.categories-page__nav-item span {
+  white-space: nowrap;
 }
 
 .categories-page__nav-item.is-active {

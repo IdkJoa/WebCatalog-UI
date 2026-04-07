@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { AdminShellControlsProvider, useAdminShellControls } from '@/features/admin/components/AdminShellControls'
+import { AdminShellControlsProvider } from '@/features/admin/components/AdminShellControls'
 import '@/features/admin/styles/admin.css'
 
 const sideNavItems = [
@@ -8,9 +8,9 @@ const sideNavItems = [
   { to: '/dashboard/categories', label: 'Categories', icon: 'pi pi-sitemap' },
   { to: '/dashboard/brands', label: 'Brands', icon: 'pi pi-tag' },
   { to: '/dashboard/promotions', label: 'Promotions', icon: 'pi pi-bullhorn' },
-  { to: '/dashboard/banners/new', label: 'Banner Manager', icon: 'pi pi-megaphone' },
-  { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'pi pi-star' },
+  { to: '/dashboard/banners/new', label: 'Banner', icon: 'pi pi-megaphone' },
   { to: '/dashboard/site-settings', label: 'Site Settings', icon: 'pi pi-cog' },
+  { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'pi pi-star' },
 ]
 
 function getNavLinkClass(isActive: boolean) {
@@ -18,8 +18,6 @@ function getNavLinkClass(isActive: boolean) {
 }
 
 function AdminLayoutShell() {
-  const { searchValue, setSearchValue, primaryAction } = useAdminShellControls()
-
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
@@ -47,35 +45,6 @@ function AdminLayoutShell() {
       </aside>
 
       <section className="admin-stage">
-        <header className="admin-topbar">
-          <label className="admin-topbar-search">
-            <i className="pi pi-search" aria-hidden="true" />
-            <input
-              value={searchValue}
-              onChange={(event) => {
-                setSearchValue(event.target.value)
-              }}
-              placeholder="Search content..."
-            />
-          </label>
-
-          <div className="admin-topbar-actions">
-            <button type="button" className="admin-icon-button" aria-label="Settings">
-              <i className="pi pi-cog" aria-hidden="true" />
-            </button>
-            {primaryAction && (
-              <button
-                type="button"
-                className="admin-primary-button"
-                onClick={primaryAction.onClick}
-                disabled={primaryAction.disabled || primaryAction.loading}
-              >
-                {primaryAction.loading ? `${primaryAction.label}...` : primaryAction.label}
-              </button>
-            )}
-          </div>
-        </header>
-
         <div className="admin-content">
           <Outlet />
         </div>

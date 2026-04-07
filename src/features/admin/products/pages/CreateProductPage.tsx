@@ -28,6 +28,7 @@ import { Checkbox } from '@/shared/components/Checkbox'
 import { Input } from '@/shared/components/Input'
 import { Loader } from '@/shared/components/Loader'
 import { Select } from '@/shared/components/Select'
+import { resolvePublicImageUrl } from '@/shared/utils/imageUrl'
 import './CreateProductPage.css'
 
 type ProductFormState = {
@@ -602,6 +603,24 @@ export function CreateProductPage() {
               <span>Conditions</span>
             </div>
           </Link>
+          <Link to="/dashboard/banners/new" className="create-product-page__nav-link">
+            <div className="create-product-page__nav-item">
+              <i className="pi pi-megaphone" aria-hidden="true" />
+              <span>Banner</span>
+            </div>
+          </Link>
+          <Link to="/dashboard/site-settings" className="create-product-page__nav-link">
+            <div className="create-product-page__nav-item">
+              <i className="pi pi-cog" aria-hidden="true" />
+              <span>Site Settings</span>
+            </div>
+          </Link>
+          <Link to="/dashboard/testimonials" className="create-product-page__nav-link">
+            <div className="create-product-page__nav-item">
+              <i className="pi pi-star" aria-hidden="true" />
+              <span>Testimonials</span>
+            </div>
+          </Link>
         </nav>
 
       </aside>
@@ -929,14 +948,29 @@ export function CreateProductPage() {
                           ].filter(Boolean).join(' ')}
                         >
                           <div className="create-product-page__product-record-main">
+                            <div className="create-product-page__product-record-image">
+                              {product.image_url ? (
+                                <img
+                                  src={resolvePublicImageUrl(product.image_url)}
+                                  alt={product.name}
+                                />
+                              ) : (
+                                <div className="create-product-page__product-record-image-placeholder">
+                                  <i className="pi pi-image" aria-hidden="true" />
+                                </div>
+                              )}
+                            </div>
+
                             <div className="create-product-page__product-record-copy">
                               <div className="create-product-page__product-record-title">
-                                <h4>{product.name}</h4>
-                                <span className={product.is_active ? 'is-active' : 'is-inactive'}>
-                                  {product.is_active ? 'ACTIVE' : 'INACTIVE'}
-                                </span>
+                                <div className="create-product-page__product-record-heading">
+                                  <h4>{product.name}</h4>
+                                  <span className={product.is_active ? 'is-active' : 'is-inactive'}>
+                                    {product.is_active ? 'ACTIVE' : 'INACTIVE'}
+                                  </span>
+                                </div>
+                                <small>{product.model_name || 'Sin modelo definido'}</small>
                               </div>
-                              <small>{product.model_name || 'Sin modelo definido'}</small>
 
                               <div className="create-product-page__product-record-meta">
                                 <span>{getOptionLabel(categoryOptions, product.category_id)}</span>

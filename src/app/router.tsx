@@ -111,23 +111,27 @@ export const appRouter = createBrowserRouter([
     element: <WarrantyRoute />,
   },
   {
-    element: <ProtectedRoute />,
+    path: '/dashboard',
+    element: <AdminLayout />,
     children: [
       {
-        path: '/dashboard',
-        element: <AdminLayout />,
+        path: 'banners/new',
+        element: <BannerManagerPage />,
+      },
+      {
+        path: 'site-settings',
+        element: <SiteSettingsPage />,
+      },
+      {
+        path: 'testimonials',
+        element: <TestimonialsPage />,
+      },
+      {
+        element: <ProtectedRoute />,
         children: [
           {
             index: true,
             element: <DashboardPage />,
-          },
-          {
-            path: 'banners/new',
-            element: <BannerManagerPage />,
-          },
-          {
-            path: 'site-settings',
-            element: <SiteSettingsPage />,
           },
           {
             path: 'products',
@@ -168,10 +172,6 @@ export const appRouter = createBrowserRouter([
                 description="Promotions and campaign scheduling can use this page later."
               />
             ),
-          },
-          {
-            path: 'testimonials',
-            element: <TestimonialsPage />,
           },
           {
             path: 'collections',
