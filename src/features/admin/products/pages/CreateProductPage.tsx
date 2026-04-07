@@ -28,7 +28,6 @@ import { Checkbox } from '@/shared/components/Checkbox'
 import { Input } from '@/shared/components/Input'
 import { Loader } from '@/shared/components/Loader'
 import { Select } from '@/shared/components/Select'
-import { resolvePublicImageUrl } from '@/shared/utils/imageUrl'
 import './CreateProductPage.css'
 
 type ProductFormState = {
@@ -781,7 +780,7 @@ export function CreateProductPage() {
                               ? `Archivo listo: ${selectedImageFile.name}`
                               : 'Sin archivo seleccionado'}
                           </span>
-                          <span>Destino esperado: `\\MSI\\public\\image\\products`</span>
+                          <span>Destino esperado: `/products_image`</span>
                         </div>
                       </div>
                     </div>
@@ -930,15 +929,6 @@ export function CreateProductPage() {
                           ].filter(Boolean).join(' ')}
                         >
                           <div className="create-product-page__product-record-main">
-                            <div className="create-product-page__product-record-image">
-                              {product.image_url ? (
-                                <img src={resolvePublicImageUrl(product.image_url)} alt={product.name} />
-                              ) : (
-                                <div className="create-product-page__product-record-image-placeholder">
-                                  <i className="pi pi-image" aria-hidden="true" />
-                                </div>
-                              )}
-                            </div>
                             <div className="create-product-page__product-record-copy">
                               <div className="create-product-page__product-record-title">
                                 <h4>{product.name}</h4>

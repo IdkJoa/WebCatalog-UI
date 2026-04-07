@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-export {}
-=======
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getAdminBannersRequest } from '@/features/banners/api/bannerApi'
@@ -113,4 +110,3 @@ export function DashboardPage() {
     </section>
   )
 }
->>>>>>> a9418114d27ad9adccd8c6cefcd686247634bd5d

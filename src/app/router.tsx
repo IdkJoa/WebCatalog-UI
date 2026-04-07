@@ -19,6 +19,8 @@ import { BannerManagerPage } from '@/features/banners/pages/BannerManagerPage'
 import { NotFoundPage } from '@/routes/NotFoundPage'
 import { ProductCatalogRoute } from '@/routes/ProductCatalogRoute'
 import { WarrantyRoute } from '@/routes/WarrantyRoute'
+import { ProtectedRoute } from '@/routes/ProtectedRoute'
+import { DashboardPage } from '@/routes/DashboardPage'
 
 export const appRouter = createBrowserRouter([
   {
@@ -102,13 +104,16 @@ export const appRouter = createBrowserRouter([
     element: <CapacityRoute />,
   },
   {
-    path: '/admin/warranty',
-    element: <WarrantyRoute />,
+    element: <ProtectedRoute />,
     children: [
       {
         path: '/dashboard',
         element: <AdminLayout />,
         children: [
+          {
+            index: true,
+            element: <DashboardPage />,
+          },
           {
             path: 'banners/new',
             element: <BannerManagerPage />,
@@ -144,6 +149,10 @@ export const appRouter = createBrowserRouter([
             ),
           },
         ],
+      },
+      {
+        path: '/admin/warranty',
+        element: <WarrantyRoute />,
       },
     ],
   },
