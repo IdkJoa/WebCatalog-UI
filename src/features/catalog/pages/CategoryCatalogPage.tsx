@@ -8,7 +8,11 @@ import {
   getCategoryCatalogData,
   getProductsByBrand,
 } from '@/features/catalog/services/catalog.service'
+import type { HomeSiteSettings } from '@/features/home/models/home.model'
+import { PublicFooter } from '@/features/home/components/PublicFooter'
+import { getHomeSiteSettings } from '@/features/home/services/home.service'
 import { resolvePublicImageUrl } from '@/shared/utils/imageUrl'
+import { buildGenericWhatsAppMessage, buildWhatsAppHref } from '@/shared/utils/whatsapp'
 import './CategoryCatalogPage.css'
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name'
@@ -45,11 +49,6 @@ function getDisplayPrice(product: Product) {
     : product.price
 }
 
-function buildWhatsAppInquiry(product: Product) {
-  const message = encodeURIComponent(`Hola, quiero consultar por ${product.name}.`)
-  return `https://wa.me/?text=${message}`
-}
-
 function getProductCatalogHref(product: Product) {
   return product.id ? `/catalog/product/${encodeURIComponent(product.id)}` : '/catalog/categories'
 }
@@ -67,6 +66,7 @@ export function CategoryCatalogPage() {
   const [showOffersOnly, setShowOffersOnly] = useState(false)
   const [sortKey, setSortKey] = useState<SortKey>('featured')
   const [offerIds, setOfferIds] = useState<Set<string>>(new Set())
+  const [siteSettings, setSiteSettings] = useState<HomeSiteSettings | null>(null)
 
   useEffect(() => {
     async function loadCatalog() {
@@ -106,6 +106,19 @@ export function CategoryCatalogPage() {
 
     void loadCatalog()
   }, [categoryRef])
+
+  useEffect(() => {
+    async function loadSiteSettings() {
+      try {
+        const nextSiteSettings = await getHomeSiteSettings()
+        setSiteSettings(nextSiteSettings)
+      } catch (loadError) {
+        console.error('Category catalog site settings load failed:', loadError)
+      }
+    }
+
+    void loadSiteSettings()
+  }, [])
 
   useEffect(() => {
     async function syncBrandFilter() {
@@ -317,7 +330,11 @@ export function CategoryCatalogPage() {
                     </div>
 
                     <a
-                      href={buildWhatsAppInquiry(product)}
+                      href={buildWhatsAppHref(
+                        siteSettings?.contactWhatsappUrl,
+                        siteSettings?.contactWhatsappValue,
+                        buildGenericWhatsAppMessage(),
+                      )}
                       className="category-catalog-page__cta"
                       target="_blank"
                       rel="noreferrer"
@@ -332,6 +349,8 @@ export function CategoryCatalogPage() {
           </section>
         </main>
       </div>
+
+      <PublicFooter />
     </div>
   )
 }

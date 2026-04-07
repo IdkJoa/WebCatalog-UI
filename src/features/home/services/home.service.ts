@@ -76,6 +76,11 @@ const fallbackSiteSettings: HomeSiteSettings = {
   contactCtaDescription:
     'Skip the shopping cart fatigue. Our technicians are ready to guide your purchase via a simple WhatsApp conversation.',
   contactWhatsappUrl: 'https://wa.me/',
+  contactWhatsappValue: '',
+  contactEmail: 'support@midnightslate.com',
+  address: '',
+  openTime: '09:00',
+  closeTime: '18:00',
 }
 
 const fallbackSocialLinks: HomeSocialLink[] = [
@@ -149,8 +154,16 @@ function normalizeTestimonial(item: unknown, index: number): HomeTestimonial {
 }
 
 function normalizeSiteSettings(data: unknown): HomeSiteSettings {
+  const collection = getCollection(data)
+  const firstCollectionRecord = asRecord(collection[0])
   const root = asRecord(data)
-  const record = asRecord(root?.data) ?? root
+  const record = firstCollectionRecord ?? asRecord(root?.data) ?? root
+  const whatsappValue = getString(record, ['whatsapp', 'contact_whatsapp_number'])
+  const whatsappUrl =
+    getString(record, ['whatsapp_url', 'whatsapp_link', 'contact_whatsapp']) ||
+    (whatsappValue ? `https://wa.me/${whatsappValue.replace(/\D/g, '')}` : '') ||
+    fallbackSiteSettings.contactWhatsappUrl
+
   return {
     siteName: getString(record, ['site_name', 'brand_name', 'name'], fallbackSiteSettings.siteName),
     tagline: getString(record, ['tagline', 'subtitle', 'hero_tagline'], fallbackSiteSettings.tagline),
@@ -159,8 +172,12 @@ function normalizeSiteSettings(data: unknown): HomeSiteSettings {
     newsletterDescription: getString(record, ['newsletter_description', 'newsletter_text'], fallbackSiteSettings.newsletterDescription),
     contactCtaTitle: getString(record, ['contact_cta_title', 'whatsapp_title', 'cta_title'], fallbackSiteSettings.contactCtaTitle),
     contactCtaDescription: getString(record, ['contact_cta_description', 'whatsapp_description', 'cta_description'], fallbackSiteSettings.contactCtaDescription),
-    contactWhatsappUrl: getString(record, ['whatsapp_url', 'whatsapp_link', 'contact_whatsapp']) || fallbackSiteSettings.contactWhatsappUrl,
+    contactWhatsappUrl: whatsappUrl,
+    contactWhatsappValue: whatsappValue || undefined,
     contactEmail: getString(record, ['email', 'contact_email']) || undefined,
+    address: getString(record, ['address', 'location', 'physical_address']) || undefined,
+    openTime: getString(record, ['open_time', 'openTime']) || fallbackSiteSettings.openTime,
+    closeTime: getString(record, ['close_time', 'closeTime']) || fallbackSiteSettings.closeTime,
   }
 }
 

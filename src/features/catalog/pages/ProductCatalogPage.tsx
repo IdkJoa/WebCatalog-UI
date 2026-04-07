@@ -2,10 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { Category } from '@/features/admin/categories/models/category.model'
 import type { Product } from '@/features/admin/products/models/product.model'
+import type { HomeSiteSettings } from '@/features/home/models/home.model'
 import {
   getProductCatalogData,
 } from '@/features/catalog/services/catalog.service'
+import { PublicFooter } from '@/features/home/components/PublicFooter'
+import { getHomeSiteSettings } from '@/features/home/services/home.service'
 import { resolvePublicImageUrl } from '@/shared/utils/imageUrl'
+import { buildProductWhatsAppMessage, buildWhatsAppHref } from '@/shared/utils/whatsapp'
 import './ProductCatalogPage.css'
 
 const fallbackProductImage =
@@ -33,11 +37,6 @@ function getStockLabel(stockStatus: boolean) {
   return stockStatus ? 'In Stock' : 'Out of Stock'
 }
 
-function getProductWhatsAppHref(product: Product) {
-  const message = encodeURIComponent(`Hola, quiero consultar por ${product.name}.`)
-  return `https://wa.me/?text=${message}`
-}
-
 export function ProductCatalogPage() {
   const { productId = '' } = useParams()
   const [loading, setLoading] = useState(true)
@@ -49,6 +48,20 @@ export function ProductCatalogPage() {
   const [conditionName, setConditionName] = useState('New / Sealed')
   const [warrantyLabel, setWarrantyLabel] = useState('Technical support included')
   const [topCategories, setTopCategories] = useState<Category[]>([])
+  const [siteSettings, setSiteSettings] = useState<HomeSiteSettings | null>(null)
+
+  useEffect(() => {
+    async function loadSiteSettings() {
+      try {
+        const nextSiteSettings = await getHomeSiteSettings()
+        setSiteSettings(nextSiteSettings)
+      } catch (loadError) {
+        console.error('Product catalog site settings load failed:', loadError)
+      }
+    }
+
+    void loadSiteSettings()
+  }, [])
 
   useEffect(() => {
     async function loadProduct() {
@@ -192,7 +205,11 @@ export function ProductCatalogPage() {
                 ) : null}
 
                 <a
-                  href={getProductWhatsAppHref(product)}
+                  href={buildWhatsAppHref(
+                    siteSettings?.contactWhatsappUrl,
+                    siteSettings?.contactWhatsappValue,
+                    buildProductWhatsAppMessage(product.name, product.model_name),
+                  )}
                   className="product-catalog-page__primary-link"
                   target="_blank"
                   rel="noreferrer"
@@ -205,6 +222,8 @@ export function ProductCatalogPage() {
           </section>
         ) : null}
       </main>
+
+      <PublicFooter />
     </div>
   )
 }

@@ -12,9 +12,8 @@ export type SocialNetworkApiRecord = {
 }
 
 export type SocialNetworkPayload = {
-  name?: string
-  url?: string
-  is_active?: boolean
+  name: string
+  url: string
 }
 
 function getString(record: ApiRecord, ...keys: string[]) {
@@ -65,6 +64,10 @@ function getCollection(data: unknown): ApiRecord[] {
     if (Array.isArray(nested)) {
       return nested.filter((item): item is ApiRecord => typeof item === 'object' && item !== null)
     }
+
+    if (typeof nested === 'object' && nested !== null) {
+      return [nested as ApiRecord]
+    }
   }
 
   for (const nested of Object.values(record)) {
@@ -77,6 +80,16 @@ function getCollection(data: unknown): ApiRecord[] {
         return collection
       }
     }
+  }
+
+  const looksLikeSocialNetworkRecord =
+    'name' in record ||
+    'url' in record ||
+    'link' in record ||
+    'social_network' in record
+
+  if (looksLikeSocialNetworkRecord) {
+    return [record as ApiRecord]
   }
 
   return []
@@ -94,9 +107,8 @@ function mapSocialNetwork(record: ApiRecord): SocialNetworkApiRecord {
 
 function toPayload(values: SocialNetworkPayload) {
   return {
-    name: values.name?.trim() || null,
-    url: values.url?.trim() || null,
-    is_active: values.is_active ?? true,
+    name: values.name.trim(),
+    url: values.url.trim(),
   }
 }
 
@@ -118,7 +130,11 @@ async function writeNetwork(
   for (const path of candidatePaths) {
     try {
       if (method === 'put') {
-        const { data } = await httpClient.put<ApiRecord>(path, toPayload(payload ?? {}))
+        if (!payload) {
+          throw new Error('Social network payload is required.')
+        }
+
+        const { data } = await httpClient.put<ApiRecord>(path, toPayload(payload))
         return mapSocialNetwork(data as ApiRecord)
       }
 

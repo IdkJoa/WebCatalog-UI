@@ -20,6 +20,7 @@ import {
   subscribeToNewsletter,
 } from '@/features/home/services/home.service'
 import { env } from '@/shared/config/env'
+import { buildGenericWhatsAppMessage, buildWhatsAppHref } from '@/shared/utils/whatsapp'
 import './HomePage.css'
 
 function formatCurrency(value?: number) {
@@ -76,8 +77,15 @@ function resolvePublicImageUrl(value?: string) {
   return `${apiBaseUrl}/${normalized.replace(/^\/+/, '')}`
 }
 
-function buildWhatsAppUrl(url?: string) {
-  return url?.trim() || 'https://wa.me/'
+function formatBusinessHours(openTime?: string, closeTime?: string) {
+  const openValue = openTime?.trim()
+  const closeValue = closeTime?.trim()
+
+  if (!openValue || !closeValue) {
+    return 'Mon - Sat | 09:00 - 18:00'
+  }
+
+  return `Mon - Sat | ${openValue} - ${closeValue}`
 }
 
 function buildCategoryCards(categories: Category[]) {
@@ -199,6 +207,10 @@ export function HomePage() {
   const displayCategories = useMemo(() => buildCategoryCards(categories), [categories])
   const showcaseProducts = useMemo(() => buildShowcaseProducts(products), [products])
   const displayTestimonials = testimonials.slice(0, 3)
+  const businessHours = useMemo(
+    () => formatBusinessHours(siteSettings?.openTime, siteSettings?.closeTime),
+    [siteSettings?.closeTime, siteSettings?.openTime],
+  )
 
   async function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -281,7 +293,14 @@ export function HomePage() {
                   <i className="pi pi-arrow-right" aria-hidden="true" />
                 </a>
                 <a
-                  href={heroBanner?.secondaryHref ?? buildWhatsAppUrl(siteSettings?.contactWhatsappUrl)}
+                  href={
+                    heroBanner?.secondaryHref ??
+                    buildWhatsAppHref(
+                      siteSettings?.contactWhatsappUrl,
+                      siteSettings?.contactWhatsappValue,
+                      buildGenericWhatsAppMessage(),
+                    )
+                  }
                   className="home-page__secondary-action"
                   target="_blank"
                   rel="noreferrer"
@@ -384,7 +403,11 @@ export function HomePage() {
                       </strong>
                     )}
                     <a
-                      href={buildWhatsAppUrl(siteSettings?.contactWhatsappUrl)}
+                      href={buildWhatsAppHref(
+                        siteSettings?.contactWhatsappUrl,
+                        siteSettings?.contactWhatsappValue,
+                        buildGenericWhatsAppMessage(),
+                      )}
                       className="home-page__mini-action"
                       target="_blank"
                       rel="noreferrer"
@@ -497,7 +520,11 @@ export function HomePage() {
                   'Skip the shopping cart fatigue. Our technicians are ready to guide your purchase via a simple WhatsApp conversation.'}
               </p>
               <a
-                href={buildWhatsAppUrl(siteSettings?.contactWhatsappUrl)}
+                href={buildWhatsAppHref(
+                  siteSettings?.contactWhatsappUrl,
+                  siteSettings?.contactWhatsappValue,
+                  buildGenericWhatsAppMessage(),
+                )}
                 className="home-page__primary-action"
                 target="_blank"
                 rel="noreferrer"
@@ -527,23 +554,42 @@ export function HomePage() {
             </div>
 
             <div className="home-page__footer-column">
-              <h4>Discovery</h4>
-              <a href="#categories">Laptops</a>
-              <a href="#categories">Workstations</a>
-              <a href="#products">Audio Engineering</a>
-              <a href="#products">Limited Releases</a>
+              <h4>Contact</h4>
+              <p>{siteSettings?.address?.trim() || 'Address not available'}</p>
+              <a
+                href={buildWhatsAppHref(
+                  siteSettings?.contactWhatsappUrl,
+                  siteSettings?.contactWhatsappValue,
+                  buildGenericWhatsAppMessage(),
+                )}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp: {siteSettings?.contactWhatsappValue?.trim() || 'Not available'}
+              </a>
+              <a href={`mailto:${siteSettings?.contactEmail?.trim() || 'support@midnightslate.com'}`}>
+                {siteSettings?.contactEmail?.trim() || 'support@midnightslate.com'}
+              </a>
             </div>
 
             <div className="home-page__footer-column">
-              <h4>Client Care</h4>
-              <a href={buildWhatsAppUrl(siteSettings?.contactWhatsappUrl)} target="_blank" rel="noreferrer">
+              <h4>Store Hours</h4>
+              <p>{businessHours}</p>
+              <p>Sunday | Closed</p>
+              <a
+                href={buildWhatsAppHref(
+                  siteSettings?.contactWhatsappUrl,
+                  siteSettings?.contactWhatsappValue,
+                  buildGenericWhatsAppMessage(),
+                )}
+                target="_blank"
+                rel="noreferrer"
+              >
                 Direct Inquiry
               </a>
-              <a href={`mailto:${siteSettings?.contactEmail ?? 'support@midnightslate.com'}`}>
-                Technical Support
-              </a>
-              <a href="#top">Warranties</a>
-              <a href="#top">Shipping Policy</a>
+              {siteSettings?.contactEmail ? (
+                <a href={`mailto:${siteSettings.contactEmail}`}>Technical Support</a>
+              ) : null}
             </div>
 
             <div className="home-page__footer-column">
@@ -584,7 +630,11 @@ export function HomePage() {
         </footer>
 
         <a
-          href={buildWhatsAppUrl(siteSettings?.contactWhatsappUrl)}
+          href={buildWhatsAppHref(
+            siteSettings?.contactWhatsappUrl,
+            siteSettings?.contactWhatsappValue,
+            buildGenericWhatsAppMessage(),
+          )}
           className="home-page__floating-chat"
           target="_blank"
           rel="noreferrer"

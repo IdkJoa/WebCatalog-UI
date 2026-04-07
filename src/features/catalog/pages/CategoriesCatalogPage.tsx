@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Category } from '@/features/admin/categories/models/category.model'
 import { getMockCategories } from '@/features/admin/categories/services/categoryInsights.service'
 import { getCatalogCategories } from '@/features/catalog/services/catalog.service'
+import { PublicFooter } from '@/features/home/components/PublicFooter'
 import { resolvePublicImageUrl } from '@/shared/utils/imageUrl'
 import './CategoriesCatalogPage.css'
 
@@ -140,6 +141,8 @@ export function CategoriesCatalogPage() {
           ))}
         </section>
       </main>
+
+      <PublicFooter />
     </div>
   )
 }

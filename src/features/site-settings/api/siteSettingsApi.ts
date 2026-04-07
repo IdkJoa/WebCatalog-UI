@@ -17,15 +17,12 @@ export type SiteSettingsApiRecord = {
 }
 
 export type SiteSettingsPayload = {
-  whatsapp?: string
-  address?: string
-  email?: string
-  open_time?: string
-  close_time?: string
-  meta_title?: string
-  meta_description?: string
-  meta_keywords?: string
-  is_active?: boolean
+  whatsapp: string
+  address: string
+  email: string
+  meta_title: string
+  meta_description: string
+  meta_keywords: string
 }
 
 function getString(record: ApiRecord, ...keys: string[]) {
@@ -68,6 +65,21 @@ function getCollection(data: unknown): ApiRecord[] {
     return nested.filter((item): item is ApiRecord => typeof item === 'object' && item !== null)
   }
 
+  if (typeof nested === 'object' && nested !== null) {
+    return [nested as ApiRecord]
+  }
+
+  const looksLikeSiteSettingsRecord =
+    'whatsapp' in record ||
+    'address' in record ||
+    'email' in record ||
+    'meta_title' in record ||
+    'meta_keywords' in record
+
+  if (looksLikeSiteSettingsRecord) {
+    return [record as ApiRecord]
+  }
+
   return []
 }
 
@@ -89,15 +101,12 @@ function mapSiteSettings(record: ApiRecord): SiteSettingsApiRecord {
 
 function toPayload(values: SiteSettingsPayload) {
   return {
-    whatsapp: values.whatsapp ?? null,
-    address: values.address ?? null,
-    email: values.email ?? null,
-    open_time: values.open_time ?? null,
-    close_time: values.close_time ?? null,
-    meta_title: values.meta_title ?? null,
-    meta_description: values.meta_description ?? null,
-    meta_keywords: values.meta_keywords ?? null,
-    is_active: values.is_active ?? true,
+    whatsapp: values.whatsapp,
+    address: values.address,
+    email: values.email,
+    meta_title: values.meta_title,
+    meta_description: values.meta_description,
+    meta_keywords: values.meta_keywords,
   }
 }
 

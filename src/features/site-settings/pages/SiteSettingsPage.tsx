@@ -46,15 +46,12 @@ function normalizeRecord(record: SiteSettingsApiRecord): SiteSettingsFormValues 
 
 function buildPayload(values: SiteSettingsFormValues): SiteSettingsPayload {
   return {
-    whatsapp: values.whatsapp.trim() || undefined,
-    address: values.address.trim() || undefined,
-    email: values.email.trim() || undefined,
-    open_time: values.open_time.trim() || undefined,
-    close_time: values.close_time.trim() || undefined,
-    meta_title: values.meta_title.trim() || undefined,
-    meta_description: values.meta_description.trim() || undefined,
-    meta_keywords: values.meta_keywords.trim() || undefined,
-    is_active: values.is_active,
+    whatsapp: values.whatsapp.trim(),
+    address: values.address.trim(),
+    email: values.email.trim(),
+    meta_title: values.meta_title.trim(),
+    meta_description: values.meta_description.trim(),
+    meta_keywords: values.meta_keywords.trim(),
   }
 }
 
@@ -63,12 +60,56 @@ function hasContent(values: SiteSettingsFormValues) {
     values.whatsapp.trim().length > 0 ||
     values.address.trim().length > 0 ||
     values.email.trim().length > 0 ||
-    values.open_time.trim().length > 0 ||
-    values.close_time.trim().length > 0 ||
     values.meta_title.trim().length > 0 ||
     values.meta_description.trim().length > 0 ||
     values.meta_keywords.trim().length > 0
   )
+}
+
+function validateSiteSettingsPayload(values: SiteSettingsPayload) {
+  if (!values.whatsapp) {
+    return 'WhatsApp is required.'
+  }
+
+  if (values.whatsapp.length > 15) {
+    return 'WhatsApp must be 15 characters or fewer.'
+  }
+
+  if (!values.address) {
+    return 'Address is required.'
+  }
+
+  if (values.address.length > 50) {
+    return 'Address must be 50 characters or fewer.'
+  }
+
+  if (!values.email) {
+    return 'Email is required.'
+  }
+
+  if (values.email.length > 50) {
+    return 'Email must be 50 characters or fewer.'
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+  if (!emailPattern.test(values.email)) {
+    return 'Email must be valid.'
+  }
+
+  if (values.meta_title.length > 50) {
+    return 'Meta title must be 50 characters or fewer.'
+  }
+
+  if (values.meta_description.length > 50) {
+    return 'Meta description must be 50 characters or fewer.'
+  }
+
+  if (values.meta_keywords.length > 50) {
+    return 'Meta keywords must be 50 characters or fewer.'
+  }
+
+  return null
 }
 
 function formatHoursPreview(openTime: string, closeTime: string) {
@@ -138,14 +179,43 @@ function createSocialDraft(values: Partial<SocialNetworkFormValues> = {}) {
 
 function buildSocialPayload(values: SocialNetworkFormValues): SocialNetworkPayload {
   return {
-    name: values.name.trim() || undefined,
-    url: values.url.trim() || undefined,
-    is_active: values.is_active,
+    name: values.name.trim(),
+    url: values.url.trim(),
   }
 }
 
 function hasSocialContent(item: SocialNetworkItem) {
   return item.name.trim().length > 0 || item.url.trim().length > 0
+}
+
+function validateSocialPayload(values: SocialNetworkPayload) {
+  if (!values.name) {
+    return 'Social network name is required.'
+  }
+
+  if (values.name.length > 100) {
+    return 'Social network name must be 100 characters or fewer.'
+  }
+
+  if (!values.url) {
+    return 'Social network URL is required.'
+  }
+
+  if (values.url.length > 255) {
+    return 'Social network URL must be 255 characters or fewer.'
+  }
+
+  try {
+    const parsed = new URL(values.url)
+
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      return 'Social network URL must start with http:// or https://.'
+    }
+  } catch {
+    return 'Social network URL must be valid.'
+  }
+
+  return null
 }
 
 export function SiteSettingsPage() {
@@ -209,9 +279,12 @@ export function SiteSettingsPage() {
     }
   }, [loadSettings, loadSocialNetworks, setPrimaryAction, setSearchValue])
 
+  const sitePayload = useMemo(() => buildPayload(form), [form])
+  const initialSitePayload = useMemo(() => buildPayload(initialValues), [initialValues])
+
   const isDirty = useMemo(() => {
-    return JSON.stringify(form) !== JSON.stringify(initialValues)
-  }, [form, initialValues])
+    return JSON.stringify(sitePayload) !== JSON.stringify(initialSitePayload)
+  }, [initialSitePayload, sitePayload])
 
   const socialIsDirty =
     socialNetworks.some((item) => item.isDirty || item.isNew) || socialDeleteQueue.length > 0
@@ -267,11 +340,20 @@ export function SiteSettingsPage() {
 
     try {
       const payload = buildPayload(form)
+      const shouldPersistSettings = recordId ? isDirty : hasContent(form)
 
-      if (recordId) {
-        await updateSiteSettingRequest(recordId, payload)
-      } else if (hasContent(form)) {
-        await createSiteSettingRequest(payload)
+      if (shouldPersistSettings) {
+        const siteSettingsError = validateSiteSettingsPayload(payload)
+
+        if (siteSettingsError) {
+          throw new Error(siteSettingsError)
+        }
+
+        if (recordId) {
+          await updateSiteSettingRequest(recordId, payload)
+        } else {
+          await createSiteSettingRequest(payload)
+        }
       }
 
       for (const deletedId of socialDeleteQueue) {
@@ -288,6 +370,11 @@ export function SiteSettingsPage() {
         }
 
         const socialPayload = buildSocialPayload(item)
+        const socialError = validateSocialPayload(socialPayload)
+
+        if (socialError) {
+          throw new Error(socialError)
+        }
 
         if (item.isNew) {
           await createSocialNetworkRequest(socialPayload)
@@ -304,7 +391,11 @@ export function SiteSettingsPage() {
     } finally {
       setIsSaving(false)
     }
-  }, [form, loadSettings, loadSocialNetworks, recordId, socialDeleteQueue, socialNetworks])
+  }, [form, isDirty, loadSettings, loadSocialNetworks, recordId, socialDeleteQueue, socialNetworks])
+
+  const handleSaveClick = useCallback(() => {
+    void saveCurrent()
+  }, [saveCurrent])
 
   useEffect(() => {
     if (!canSave) {
@@ -314,13 +405,11 @@ export function SiteSettingsPage() {
 
     setPrimaryAction({
       label: recordId ? 'Save Changes' : 'Create Setting',
-      onClick: () => {
-        void saveCurrent()
-      },
+      onClick: handleSaveClick,
       disabled: isSaving,
       loading: isSaving,
     })
-  }, [canSave, isSaving, recordId, saveCurrent, setPrimaryAction])
+  }, [canSave, handleSaveClick, isSaving, recordId, setPrimaryAction])
 
   return (
     <section className="admin-page admin-settings-page">
@@ -335,9 +424,16 @@ export function SiteSettingsPage() {
         </div>
 
         <div className="admin-page-actions">
-          <span className="admin-settings-dirty-badge">
-            {recordId ? 'Editing singleton record' : 'Create first global record'}
-          </span>
+          {canSave && (
+            <button
+              type="button"
+              className="admin-primary-button admin-settings-save-button"
+              onClick={handleSaveClick}
+              disabled={isSaving}
+            >
+              {isSaving ? 'Saving...' : recordId ? 'Save Changes' : 'Create Setting'}
+            </button>
+          )}
           {canSave && (
             <button
               type="button"

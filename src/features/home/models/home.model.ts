@@ -28,7 +28,11 @@ export type HomeSiteSettings = {
   contactCtaTitle: string
   contactCtaDescription: string
   contactWhatsappUrl?: string
+  contactWhatsappValue?: string
   contactEmail?: string
+  address?: string
+  openTime?: string
+  closeTime?: string
 }
 
 export type HomeSocialLink = {
