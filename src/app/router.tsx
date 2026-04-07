@@ -23,6 +23,7 @@ import { WarrantyRoute } from '@/routes/WarrantyRoute'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 
 import { SiteSettingsPage } from '@/features/site-settings/pages/SiteSettingsPage'
+import { SubscriberEmailStudioPage } from '@/features/subscribers/pages/SubscriberEmailStudioPage'
 import { TestimonialsPage } from '@/features/testimonials/pages/TestimonialsPage'
 
 export const appRouter = createBrowserRouter([
@@ -107,31 +108,27 @@ export const appRouter = createBrowserRouter([
     element: <CapacityRoute />,
   },
   {
-    path: '/admin/warranty',
-    element: <WarrantyRoute />,
-  },
-  {
-    path: '/dashboard',
-    element: <AdminLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        path: 'banners/new',
-        element: <BannerManagerPage />,
-      },
-      {
-        path: 'site-settings',
-        element: <SiteSettingsPage />,
-      },
-      {
-        path: 'testimonials',
-        element: <TestimonialsPage />,
-      },
-      {
-        element: <ProtectedRoute />,
+        path: '/dashboard',
+        element: <AdminLayout />,
         children: [
           {
             index: true,
             element: <DashboardPage />,
+          },
+          {
+            path: 'banners/new',
+            element: <BannerManagerPage />,
+          },
+          {
+            path: 'email-studio',
+            element: <SubscriberEmailStudioPage />,
+          },
+          {
+            path: 'site-settings',
+            element: <SiteSettingsPage />,
           },
           {
             path: 'products',
