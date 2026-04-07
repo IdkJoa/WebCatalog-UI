@@ -9,6 +9,7 @@ const sideNavItems = [
   { to: '/dashboard/brands', label: 'Brands', icon: 'pi pi-tag' },
   { to: '/dashboard/promotions', label: 'Promotions', icon: 'pi pi-bullhorn' },
   { to: '/dashboard/banners/new', label: 'Banner Manager', icon: 'pi pi-megaphone' },
+  { to: '/dashboard/email-studio', label: 'Email Studio', icon: 'pi pi-send' },
   { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'pi pi-star' },
   { to: '/dashboard/site-settings', label: 'Site Settings', icon: 'pi pi-cog' },
 ]

@@ -23,6 +23,7 @@ import { WarrantyRoute } from '@/routes/WarrantyRoute'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 
 import { SiteSettingsPage } from '@/features/site-settings/pages/SiteSettingsPage'
+import { SubscriberEmailStudioPage } from '@/features/subscribers/pages/SubscriberEmailStudioPage'
 import { TestimonialsPage } from '@/features/testimonials/pages/TestimonialsPage'
 
 export const appRouter = createBrowserRouter([
@@ -120,6 +121,10 @@ export const appRouter = createBrowserRouter([
           {
             path: 'banners/new',
             element: <BannerManagerPage />,
+          },
+          {
+            path: 'email-studio',
+            element: <SubscriberEmailStudioPage />,
           },
           {
             path: 'site-settings',
