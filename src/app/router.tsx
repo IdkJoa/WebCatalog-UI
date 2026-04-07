@@ -16,11 +16,14 @@ import { CreateCategoryRoute } from '@/routes/CreateCategoryRoute'
 import { CreateBrandRoute } from '@/routes/CreateBrandRoute'
 import { CreateProductRoute } from '@/routes/CreateProductRoute'
 import { BannerManagerPage } from '@/features/banners/pages/BannerManagerPage'
+import { DashboardPage } from '@/routes/DashboardPage'
 import { NotFoundPage } from '@/routes/NotFoundPage'
 import { ProductCatalogRoute } from '@/routes/ProductCatalogRoute'
 import { WarrantyRoute } from '@/routes/WarrantyRoute'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
-import { DashboardPage } from '@/routes/DashboardPage'
+
+import { SiteSettingsPage } from '@/features/site-settings/pages/SiteSettingsPage'
+import { TestimonialsPage } from '@/features/testimonials/pages/TestimonialsPage'
 
 export const appRouter = createBrowserRouter([
   {
@@ -117,6 +120,54 @@ export const appRouter = createBrowserRouter([
           {
             path: 'banners/new',
             element: <BannerManagerPage />,
+          },
+          {
+            path: 'site-settings',
+            element: <SiteSettingsPage />,
+          },
+          {
+            path: 'products',
+            element: (
+              <AdminPlaceholderPage
+                eyebrow="Catalog"
+                title="Products"
+                description="Product management will live here once the catalog data model is ready."
+              />
+            ),
+          },
+          {
+            path: 'categories',
+            element: (
+              <AdminPlaceholderPage
+                eyebrow="Catalog"
+                title="Categories"
+                description="Category editing will drop into this section in the next pass."
+              />
+            ),
+          },
+          {
+            path: 'brands',
+            element: (
+              <AdminPlaceholderPage
+                eyebrow="Catalog"
+                title="Brands"
+                description="Brand management is reserved for the catalog experience."
+              />
+            ),
+          },
+          {
+            path: 'promotions',
+            element: (
+              <AdminPlaceholderPage
+                eyebrow="Marketing"
+                title="Promotions"
+                description="Promotions and campaign scheduling can use this page later."
+              />
+            ),
+          },
+          {
+            path: 'testimonials',
+            element: <TestimonialsPage />,
           },
           {
             path: 'collections',
