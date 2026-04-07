@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { LoginPayload, SignUpPayload } from '@/features/auth/types'
-import { forgotPasswordRequest } from '@/features/auth/api/authApi'
+import {
+  forgotPasswordRequest,
+  resetPasswordRequest,
+} from '@/features/auth/api/authApi'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 
 export function useLoginMutation() {
@@ -25,6 +28,14 @@ export function useForgotPasswordMutation() {
   return useMutation({
     mutationKey: ['auth', 'forgot-password'],
     mutationFn: (email: string) => forgotPasswordRequest(email),
+  })
+}
+
+export function useResetPasswordMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'reset-password'],
+    mutationFn: ({ token, password }: { token: string; password: string }) =>
+      resetPasswordRequest(token, password),
   })
 }
 
